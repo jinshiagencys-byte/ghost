@@ -276,3 +276,176 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.34);
 }
+
+/* ==========================================================================
+   Sim.ai pixel-perfect scoped design tokens & markdown prose styles
+   Scoped under .sim-scope so GHOST's own HSL tokens are never overridden.
+   ========================================================================== */
+.sim-scope {
+  --sim-bg: #fefefe;
+  --sim-surface-1: #fbfbfb;
+  --sim-surface-2: #ffffff;
+  --sim-surface-3: #f7f7f7;
+  --sim-surface-4: #f5f5f5;
+  --sim-surface-5: #f3f3f3;
+  --sim-surface-hover: #f2f2f2;
+  --sim-surface-active: #ececec;
+  --sim-surface-inverted: #1b1b1b;
+  --sim-surface-inverted-hover: #363636;
+
+  --sim-text-primary: #1a1a1a;
+  --sim-text-secondary: #525252;
+  --sim-text-tertiary: #5c5c5c;
+  --sim-text-muted: #7a7a7a;
+  --sim-text-subtle: #8c8c8c;
+  --sim-text-body: #434343;
+  --sim-text-icon: #5a5a5a;
+  --sim-text-inverse: #ffffff;
+  --sim-text-error: #ef4444;
+  --sim-text-success: #16a34a;
+
+  --sim-border: #d8d8d8;
+  --sim-brand-secondary: #33b4ff;
+  --sim-code-bg: #f5f5f5;
+  --sim-code-foreground: #1a1a1a;
+  --sim-shadow-subtle: 0 2px 4px 0 rgba(0, 0, 0, 0.08);
+  --sim-shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --sim-shadow-overlay: 0 10px 30px rgba(0, 0, 0, 0.11);
+}
+
+.dark .sim-scope {
+  --sim-bg: #1b1b1b;
+  --sim-surface-1: #1e1e1e;
+  --sim-surface-2: #232323;
+  --sim-surface-3: #242424;
+  --sim-surface-4: #292929;
+  --sim-surface-5: #363636;
+  --sim-surface-hover: #262626;
+  --sim-surface-active: #2c2c2c;
+  --sim-surface-inverted: #242424;
+  --sim-surface-inverted-hover: #363636;
+
+  --sim-text-primary: #e6e6e6;
+  --sim-text-secondary: #cccccc;
+  --sim-text-tertiary: #b3b3b3;
+  --sim-text-muted: #6e6e6e;
+  --sim-text-subtle: #7d7d7d;
+  --sim-text-body: #c1c1c1;
+  --sim-text-icon: #969696;
+  --sim-text-inverse: #1b1b1b;
+  --sim-text-error: #f87171;
+  --sim-text-success: #22c55e;
+
+  --sim-border: #444444;
+  --sim-brand-secondary: #33b4ff;
+  --sim-code-bg: #161616;
+  --sim-code-foreground: #e6e6e6;
+  --sim-shadow-subtle: 0 2px 4px 0 rgba(0, 0, 0, 0.25);
+  --sim-shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --sim-shadow-overlay: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.sim-markdown-prose {
+  color: var(--sim-text-primary);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.sim-markdown-prose h1 {
+  font-size: 1.6em;
+  font-weight: 600;
+  margin: 1.1em 0 0.45em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.sim-markdown-prose h2 {
+  font-size: 1.3em;
+  font-weight: 600;
+  margin: 1em 0 0.4em;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.sim-markdown-prose h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin: 0.9em 0 0.35em;
+}
+.sim-markdown-prose p {
+  margin: 0.6em 0;
+}
+.sim-markdown-prose ul,
+.sim-markdown-prose ol {
+  margin: 0.6em 0;
+  padding-left: 1.5em;
+}
+.sim-markdown-prose ul {
+  list-style-type: disc;
+}
+.sim-markdown-prose ol {
+  list-style-type: decimal;
+}
+.sim-markdown-prose li {
+  margin: 0.25em 0;
+}
+.sim-markdown-prose blockquote {
+  margin: 0.75em 0;
+  padding: 0.25em 0 0.25em 0.9em;
+  border-left: 2px solid var(--sim-border);
+  color: var(--sim-text-secondary);
+}
+.sim-markdown-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875em;
+  padding: 0.12em 0.36em;
+  border-radius: 5px;
+  background-color: var(--sim-surface-4);
+  border: 1px solid var(--sim-border);
+}
+.sim-markdown-prose pre {
+  margin: 0.85em 0;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background-color: var(--sim-code-bg);
+  color: var(--sim-code-foreground);
+  border: 1px solid var(--sim-border);
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sim-markdown-prose pre code {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: inherit;
+}
+.sim-markdown-prose a {
+  color: var(--sim-brand-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sim-markdown-prose hr {
+  margin: 1.25em 0;
+  border: none;
+  border-top: 1px solid var(--sim-border);
+}
+.sim-markdown-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85em 0;
+  font-size: 13.5px;
+}
+.sim-markdown-prose th,
+.sim-markdown-prose td {
+  border: 1px solid var(--sim-border);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+.sim-markdown-prose th {
+  background-color: var(--sim-surface-3);
+  font-weight: 600;
+}
+.sim-markdown-prose img {
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--sim-border);
+}

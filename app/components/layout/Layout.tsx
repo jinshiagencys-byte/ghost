@@ -49,6 +49,9 @@ function routeOwnsToolbar(pathname: string): boolean {
     pathname === HOME_PATH ||
     isChatPathname(pathname) ||
     pathname === "/database" ||
+    pathname.startsWith("/files") ||
+    pathname.startsWith("/tables") ||
+    pathname.startsWith("/knowledge") ||
     pathname.startsWith("/extensions")
   );
 }

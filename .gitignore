@@ -29,6 +29,7 @@ dist-ssr
 .env.*
 !.env.example
 .tmp/
+.ghost-data/
 
 **/data/
 data/pglite/

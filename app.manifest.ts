@@ -23,6 +23,21 @@ export default {
           "route": "/home"
         }
       },
+      "files": {
+        "show": {
+          "route": "/files"
+        }
+      },
+      "tables": {
+        "show": {
+          "route": "/tables"
+        }
+      },
+      "knowledge": {
+        "show": {
+          "route": "/knowledge"
+        }
+      },
       "chat": {
         "show": {
           "route": "/chat"
