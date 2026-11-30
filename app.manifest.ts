@@ -38,6 +38,36 @@ export default {
           "route": "/knowledge"
         }
       },
+      "invoices": {
+        "show": {
+          "route": "/invoices"
+        }
+      },
+      "quotes": {
+        "show": {
+          "route": "/quotes"
+        }
+      },
+      "suppliers": {
+        "show": {
+          "route": "/suppliers"
+        }
+      },
+      "whatsapp": {
+        "show": {
+          "route": "/whatsapp"
+        }
+      },
+      "email": {
+        "show": {
+          "route": "/email"
+        }
+      },
+      "excel": {
+        "show": {
+          "route": "/excel"
+        }
+      },
       "chat": {
         "show": {
           "route": "/chat"

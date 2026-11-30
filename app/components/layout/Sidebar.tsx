@@ -14,15 +14,21 @@ import { OrgSwitcher } from "@agent-native/toolkit/app/org";
 import { openCommandMenu } from "@agent-native/toolkit/app/shared";
 import { AgentNativeIcon } from "@agent-native/toolkit/app/shared/AgentNativeIcon";
 import {
+  IconBrandWhatsapp,
   IconDatabase,
   IconEdit,
   IconFile,
+  IconFileSpreadsheet,
   IconHome,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconLoader2,
+  IconMail,
+  IconReceipt,
+  IconReceipt2,
   IconSearch,
   IconTable,
+  IconTruck,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -498,6 +504,51 @@ export function Sidebar({
           to="/knowledge"
           label="Knowledge"
           icon={IconDatabase}
+          collapsed={collapsed}
+        />
+        <ResourceNavLink
+          to="/invoices"
+          label="Invoices"
+          icon={IconReceipt2}
+          collapsed={collapsed}
+        />
+        <ResourceNavLink
+          to="/quotes"
+          label="Quotes"
+          icon={IconReceipt}
+          collapsed={collapsed}
+        />
+        <ResourceNavLink
+          to="/suppliers"
+          label="Suppliers"
+          icon={IconTruck}
+          collapsed={collapsed}
+        />
+
+        {collapsed ? (
+          <div className="my-2 h-px w-6 bg-sidebar-border" />
+        ) : (
+          <div className="px-3 pb-1 pt-3 text-[11px] font-medium text-sidebar-foreground/60">
+            Channels
+          </div>
+        )}
+
+        <ResourceNavLink
+          to="/whatsapp"
+          label="WhatsApp"
+          icon={IconBrandWhatsapp}
+          collapsed={collapsed}
+        />
+        <ResourceNavLink
+          to="/email"
+          label="Email"
+          icon={IconMail}
+          collapsed={collapsed}
+        />
+        <ResourceNavLink
+          to="/excel"
+          label="Excel"
+          icon={IconFileSpreadsheet}
           collapsed={collapsed}
         />
         <ChatThreadsSection collapsed={collapsed} />

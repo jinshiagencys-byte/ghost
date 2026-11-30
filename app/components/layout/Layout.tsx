@@ -52,6 +52,12 @@ function routeOwnsToolbar(pathname: string): boolean {
     pathname.startsWith("/files") ||
     pathname.startsWith("/tables") ||
     pathname.startsWith("/knowledge") ||
+    pathname.startsWith("/invoices") ||
+    pathname.startsWith("/quotes") ||
+    pathname.startsWith("/suppliers") ||
+    pathname.startsWith("/whatsapp") ||
+    pathname.startsWith("/email") ||
+    pathname.startsWith("/excel") ||
     pathname.startsWith("/extensions")
   );
 }
