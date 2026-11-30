@@ -23,6 +23,7 @@ import type { LinksFunction } from "react-router";
 
 import { Layout as AppLayout } from "@/components/layout/Layout";
 import { AppToolkitProvider } from "@/components/ui/toolkit-provider";
+import { GhostToaster } from "@/components/ui/sonner";
 import { useNavigationState } from "@/hooks/use-navigation-state";
 import { APP_TITLE } from "@/lib/app-config";
 import {
@@ -191,6 +192,7 @@ export default function Root() {
         queryClient={queryClient}
         skeletonLayout={skeletonLayoutForPath(pathname)}
         i18n={{ catalog: i18nCatalog }}
+        toaster={<GhostToaster />}
       >
         <DbSyncSetup />
         <AppContent />

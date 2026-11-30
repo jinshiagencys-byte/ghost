@@ -41,6 +41,7 @@
     "lucide-react": "^1.83.0",
     "marked": "^18.3.0",
     "node-pty": "^1.1.0",
+    "pdfjs-dist": "^6.5.438",
     "postgres": "^3.4.9",
     "qrcode.react": "4.2.0",
     "react": "^19.2.7",

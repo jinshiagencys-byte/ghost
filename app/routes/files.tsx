@@ -2,9 +2,11 @@ import {
   type DragEvent,
   useCallback,
   useEffect,
+  lazy,
   useMemo,
   useRef,
   useState,
+  Suspense,
 } from "react";
 import { useSearchParams } from "react-router";
 import { appPath } from "@agent-native/core/client/api-path";
@@ -37,6 +39,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,6 +53,12 @@ import {
   type SaveStatus,
 } from "@/components/files/RichMarkdownEditor";
 import { cn } from "@/lib/utils";
+
+const PdfPreview = lazy(() =>
+  import("@/components/files/PdfPreview").then((module) => ({
+    default: module.PdfPreview,
+  })),
+);
 
 export function meta() {
   return [{ title: "Files — GHOST" }];
@@ -69,6 +78,41 @@ interface ExtendedFileRecord extends FileRecord {
 
 type SortColumn = "name" | "size" | "type" | "created" | "updated";
 type SortDirection = "asc" | "desc";
+
+interface UploadProgress {
+  percent: number;
+}
+
+function uploadFileWithProgress(
+  url: string,
+  file: File,
+  onProgress: (loaded: number, total: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    form.append("file", file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url);
+    xhr.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) onProgress(event.loaded, event.total);
+    });
+    xhr.addEventListener("load", () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve();
+      } else {
+        reject(new Error(`Failed to upload ${file.name}`));
+      }
+    });
+    xhr.addEventListener("error", () => {
+      reject(new Error(`Network error while uploading ${file.name}`));
+    });
+    xhr.addEventListener("abort", () => {
+      reject(new Error(`Upload aborted: ${file.name}`));
+    });
+    xhr.send(form);
+  });
+}
 
 function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
@@ -108,6 +152,12 @@ function fileTypeLabel(mime: string, name: string): string {
   if (mime.startsWith("image/")) return "Image";
   if (mime === "application/pdf" || lower.endsWith(".pdf")) return "PDF";
   return "Text";
+}
+
+function isPdfFile(file: FileRecord): boolean {
+  return (
+    file.mimeType === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")
+  );
 }
 
 function getFileIcon(mime: string, name: string) {
@@ -249,6 +299,9 @@ export default function FilesPage() {
   // Upload & drag-drop
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<UploadProgress | null>(
+    null,
+  );
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const dragDepthRef = useRef(0);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -396,18 +449,24 @@ export default function FilesPage() {
     async (fileList: File[]) => {
       if (fileList.length === 0 || uploading) return;
       setUploading(true);
+      let completed = 0;
+      const total = fileList.length;
+      setUploadProgress({ percent: 0 });
       try {
         for (const f of fileList) {
-          const form = new FormData();
-          form.append("file", f);
           const url = currentFolderId
             ? appPath(`/api/files/upload?folderId=${encodeURIComponent(currentFolderId)}`)
             : appPath("/api/files/upload");
-          const res = await fetch(url, {
-            method: "POST",
-            body: form,
+          await uploadFileWithProgress(url, f, (loaded, fileTotal) => {
+            const fraction =
+              fileTotal > 0 ? Math.min(1, loaded / fileTotal) : 0;
+            const percent = Math.floor(((completed + fraction) / total) * 100);
+            setUploadProgress({ percent });
           });
-          if (!res.ok) throw new Error(`Failed to upload ${f.name}`);
+          completed += 1;
+          setUploadProgress({
+            percent: Math.round((completed / total) * 100),
+          });
         }
         await fetchFiles();
         toast.success(
@@ -416,9 +475,11 @@ export default function FilesPage() {
             : `Uploaded ${fileList.length} files`,
         );
       } catch (err) {
+        if (completed > 0) await fetchFiles();
         toast.error(err instanceof Error ? err.message : "Upload failed");
       } finally {
         setUploading(false);
+        setUploadProgress(null);
       }
     },
     [uploading, currentFolderId, fetchFiles],
@@ -673,7 +734,7 @@ export default function FilesPage() {
       {/* ============================================================
           RESOURCE HEADER (48px Sim.ai canonical header)
          ============================================================ */}
-      <header className="flex min-h-[48px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sim-border)] bg-[var(--sim-bg)] px-4">
+      <header className="relative flex min-h-[48px] shrink-0 items-center justify-between gap-3 border-b border-[var(--sim-border)] bg-[var(--sim-bg)] px-4">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
           <button
             type="button"
@@ -850,6 +911,21 @@ export default function FilesPage() {
             </>
           )}
         </div>
+        {uploadProgress ? (
+          <div
+            role="progressbar"
+            aria-label="File upload progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={uploadProgress.percent}
+            className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-[var(--sim-border)]"
+          >
+            <div
+              className="h-full bg-[var(--sim-text-primary)] transition-[width] duration-150 ease-out motion-reduce:transition-none"
+              style={{ width: `${uploadProgress.percent}%` }}
+            />
+          </div>
+        ) : null}
       </header>
 
       {/* ============================================================
@@ -861,25 +937,37 @@ export default function FilesPage() {
             Loading file…
           </div>
         ) : (
-          <RichMarkdownEditor
-            file={selectedDetail.file}
-            initialContent={selectedDetail.content}
-            autoFocus={selectedDetail.content.length === 0}
-            onDirtyChange={setIsDirty}
-            onSaveStatusChange={setSaveStatus}
-            onFileUpdated={(updated) => {
-              setSelectedDetail((prev) =>
-                prev ? { ...prev, file: updated } : prev,
-              );
-              setFiles((prev) =>
-                prev.map((f) => (f.id === updated.id ? updated : f)),
-              );
-            }}
-            onDeriveTitleFromHeading={(id, heading) =>
-              void handleDeriveTitle(id, heading)
-            }
-            saveRef={saveRef}
-          />
+          isPdfFile(selectedDetail.file) ? (
+            <Suspense
+              fallback={
+                <div className="flex flex-1 items-center justify-center text-[13px] text-[var(--sim-text-muted)]">
+                  Loading PDF…
+                </div>
+              }
+            >
+              <PdfPreview fileId={selectedDetail.file.id} />
+            </Suspense>
+          ) : (
+            <RichMarkdownEditor
+              file={selectedDetail.file}
+              initialContent={selectedDetail.content}
+              autoFocus={selectedDetail.content.length === 0}
+              onDirtyChange={setIsDirty}
+              onSaveStatusChange={setSaveStatus}
+              onFileUpdated={(updated) => {
+                setSelectedDetail((prev) =>
+                  prev ? { ...prev, file: updated } : prev,
+                );
+                setFiles((prev) =>
+                  prev.map((f) => (f.id === updated.id ? updated : f)),
+                );
+              }}
+              onDeriveTitleFromHeading={(id, heading) =>
+                void handleDeriveTitle(id, heading)
+              }
+              saveRef={saveRef}
+            />
+          )
         )
       ) : (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

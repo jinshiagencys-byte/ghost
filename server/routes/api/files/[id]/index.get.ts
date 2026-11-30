@@ -11,6 +11,8 @@ export default defineEventHandler(async (event) => {
   const record = db.files.find((f) => f.id === id);
   if (!record) { setResponseStatus(event, 404); return { error: "Not found" }; }
   const p = blobPath(id);
-  const content = fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "";
+  const isPdf =
+    record.mimeType === "application/pdf" || record.name.toLowerCase().endsWith(".pdf");
+  const content = !isPdf && fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "";
   return { file: record, content };
 });
