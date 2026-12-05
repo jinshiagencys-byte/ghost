@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { AgentToggleButton } from "@agent-native/toolkit/app/chat";
 import {
   IconTruck,
   IconPlus,
@@ -54,6 +55,7 @@ export default function SuppliersPage() {
             <IconPlus className="size-3.5" />
             <span>New supplier</span>
           </button>
+          <AgentToggleButton className="hidden size-7 rounded-md text-[var(--sim-text-muted,#737373)] hover:bg-[var(--sim-surface-2,#1f1f1f)] hover:text-[var(--sim-text-primary,#f3f3f3)] md:inline-flex" />
         </div>
       </header>
 

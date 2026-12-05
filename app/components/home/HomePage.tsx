@@ -1,4 +1,5 @@
 import { useT } from "@agent-native/core/client/i18n";
+import { AgentToggleButton } from "@agent-native/toolkit/app/chat";
 import { WaveBackground } from "@agent-native/toolkit/app/shared";
 import { AgentNativeIcon } from "@agent-native/toolkit/app/shared/AgentNativeIcon";
 import {
@@ -72,7 +73,10 @@ export default function HomePage() {
   const t = useT();
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="relative flex min-h-full flex-col">
+      <div className="absolute right-3 top-3 z-20 hidden md:flex">
+        <AgentToggleButton />
+      </div>
       <section className="relative isolate flex flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-4 py-16 text-center">
         <WaveBackground
           matchPageSurface

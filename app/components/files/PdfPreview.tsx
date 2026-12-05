@@ -13,14 +13,17 @@ import "./PdfPreview.css";
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 interface PdfPreviewProps {
-  fileId: string;
+  fileId?: string;
+  srcUrl?: string;
 }
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Could not render this PDF";
 }
 
-export function PdfPreview({ fileId }: PdfPreviewProps) {
+export function PdfPreview({ fileId, srcUrl }: PdfPreviewProps) {
+  const resolvedUrl =
+    srcUrl ?? (fileId ? appPath(`/api/files/${fileId}/download`) : "");
   const containerRef = useRef<HTMLDivElement>(null);
   const pageRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -52,10 +55,8 @@ export function PdfPreview({ fileId }: PdfPreviewProps) {
     setError(null);
 
     void (async () => {
-      const response = await fetch(
-        appPath(`/api/files/${fileId}/download`),
-        { signal: controller.signal },
-      );
+      if (!resolvedUrl) throw new Error("Missing PDF source");
+      const response = await fetch(resolvedUrl, { signal: controller.signal });
       if (!response.ok) throw new Error("Could not load this PDF");
 
       const data = new Uint8Array(await response.arrayBuffer());
@@ -82,7 +83,7 @@ export function PdfPreview({ fileId }: PdfPreviewProps) {
         });
       }
     };
-  }, [fileId]);
+  }, [resolvedUrl]);
 
   useEffect(() => {
     if (!pdfDocument || !pageCount || !containerWidth) return;

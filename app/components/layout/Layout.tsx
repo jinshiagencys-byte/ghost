@@ -9,6 +9,7 @@ import {
   useAgentChatHomeHandoff,
   useAgentChatHomeHandoffLinks,
 } from "@agent-native/toolkit/app/chat/agentkit-chat/rail";
+import { AgentToggleButton } from "@agent-native/toolkit/app/chat";
 import {
   RealtimeVoiceModeProvider,
   useRealtimeVoiceModeOptional,
@@ -166,6 +167,7 @@ function LayoutShell({ children }: LayoutProps) {
         <MobileAppBar
           className="md:hidden"
           onOpenNavigation={openMobileSidebar}
+          actions={<AgentToggleButton />}
         />
       ) : settingsOwnsChrome ? null : (
         <Suspense fallback={<div className="h-12 shrink-0" />}>

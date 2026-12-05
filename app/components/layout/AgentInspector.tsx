@@ -2,11 +2,11 @@ import { navigateWithAgentChatViewTransition } from "@agent-native/core/client/a
 import { useT } from "@agent-native/core/client/i18n";
 import { focusAgentChat } from "@agent-native/toolkit/app/chat";
 import { AgentSidebar } from "@agent-native/toolkit/app/chat";
-import { type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { type ReactNode, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
 
 import { ChatComposerContextProvider } from "@/components/ChatComposerContext";
-import { chatThreadPath } from "@/lib/chat-paths";
+import { chatThreadPath, HOME_PATH } from "@/lib/chat-paths";
 import { TAB_ID } from "@/lib/tab-id";
 
 interface AgentInspectorProps {
@@ -15,6 +15,9 @@ interface AgentInspectorProps {
   chatHomeHandoffPending: boolean;
 }
 
+const CHAT_SIDEBAR_STORAGE_KEY = "chat";
+const CHAT_SIDEBAR_OPEN_PREF_KEY = `agent-native.${CHAT_SIDEBAR_STORAGE_KEY}.sidebar-open`;
+
 /** Contextual inspector shell used on secondary chat routes. */
 export function AgentInspector({
   children,
@@ -22,7 +25,21 @@ export function AgentInspector({
   chatHomeHandoffPending,
 }: AgentInspectorProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const t = useT();
+  const isHomeRoute = location.pathname === HOME_PATH;
+
+  useEffect(() => {
+    if (isHomeRoute || typeof window === "undefined") return;
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+    try {
+      const saved = window.localStorage.getItem(CHAT_SIDEBAR_OPEN_PREF_KEY);
+      if (saved === "false") return;
+    } catch {
+      // Ignore storage access errors and still open on desktop workspace views.
+    }
+    window.dispatchEvent(new CustomEvent("agent-panel:open"));
+  }, [isHomeRoute]);
 
   function openAskAgentFullscreen(threadId?: string) {
     focusAgentChat();
@@ -33,9 +50,10 @@ export function AgentInspector({
     <AgentSidebar
       composerContextProvider={ChatComposerContextProvider}
       position="right"
+      defaultOpen={!isHomeRoute}
       chatViewTransition
       chatViewTransitionHandoff={chatHomeHandoffPending}
-      storageKey="chat"
+      storageKey={CHAT_SIDEBAR_STORAGE_KEY}
       browserTabId={TAB_ID}
       openOnChatRunning={chatHomeHandoffActive}
       onFullscreenRequest={openAskAgentFullscreen}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { appPath } from "@agent-native/core/client/api-path";
 import { useSetPageTitle } from "@agent-native/toolkit/app-shell";
+import { AgentToggleButton } from "@agent-native/toolkit/app/chat";
 import {
   ArrowDown,
   ArrowUp,
@@ -865,6 +866,7 @@ export default function TablesPage() {
               </SimChip>
             </>
           )}
+          <AgentToggleButton className="hidden size-7 rounded-[7px] text-[var(--sim-text-icon)] hover:bg-[var(--sim-surface-hover)] hover:text-[var(--sim-text-primary)] md:inline-flex" />
         </div>
       </header>
 
